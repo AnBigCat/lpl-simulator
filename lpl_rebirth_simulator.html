@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>重生之我是LPL选手</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #1a1a2e;
+      color: #eaeaea;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+    h1 {
+      text-align: center;
+      color: #f0c040;
+      font-size: 1.5rem;
+      margin-bottom: 24px;
+    }
+    #story-box {
+      background: #16213e;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      min-height: 120px;
+      border: 1px solid #0f3460;
+    }
+    #story-box .phase { color: #7eb8da; font-size: 0.9rem; margin-bottom: 8px; }
+    #story-box .text { margin-bottom: 16px; }
+    #choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #choices button {
+      background: #0f3460;
+      color: #eaeaea;
+      border: 1px solid #e94560;
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s;
+    }
+    #choices button:hover {
+      background: #e94560;
+      color: #fff;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      color: #9a9aaf;
+    }
+    #stats span { margin-right: 12px; }
+    #summary-panel {
+      display: none;
+      background: #16213e;
+      border-radius: 8px;
+      padding: 24px;
+      border: 1px solid #0f3460;
+      margin-top: 20px;
+    }
+    #summary-panel h2 { color: #f0c040; font-size: 1.2rem; margin-bottom: 16px; }
+    #summary-panel .ending-name { color: #e94560; font-size: 1.1rem; margin-bottom: 12px; }
+    #summary-panel ul { margin: 0; padding-left: 20px; }
+    #summary-panel .restart {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 24px;
+      background: #e94560;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    #summary-panel .restart:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <h1>🏆 重生之我是LPL选手</h1>
+  <div id="stats"></div>
+  <div id="story-box">
+    <div class="phase"></div>
+    <div class="text"></div>
+    <div id="choices"></div>
+  </div>
+  <div id="summary-panel"></div>
+
+  <script>
+    const TEAMS = ['雷霆电竞', '星火战队', '巨龙联盟', '银翼俱乐部', '赤焰队', '冰锋战队', '幻影战队', '曙光联盟'];
+    const POSITIONS = ['上单', '打野', '中单', 'ADC', '辅助'];
+
+    let state = {
+      phase: '',
+      fame: 50,
+      money: 50,
+      health: 100,
+      championships: 0,
+      careerYears: 0,
+      reputation: 50,
+      position: '',
+      team: '',
+      teamName: '',
+      history: [],
+      step: 0
+    };
+
+    function renderStats() {
+      const el = document.getElementById('stats');
+      el.innerHTML = state.phase ? [
+        `<span>名气 ${state.fame}</span>`,
+        `<span>财富 ${state.money}</span>`,
+        `<span>健康 ${state.health}</span>`,
+        `<span>冠军 ${state.championships}</span>`,
+        `<span>风评 ${state.reputation}</span>`
+      ].join('') : '';
+    }
+
+    function show(phaseName, text, choices) {
+      state.phase = phaseName;
+      document.querySelector('#story-box .phase').textContent = phaseName;
+      document.querySelector('#story-box .text').textContent = text;
+      const box = document.getElementById('choices');
+      box.innerHTML = '';
+      if (choices && choices.length) {
+        choices.forEach(c => {
+          const btn = document.createElement('button');
+          btn.textContent = c.label;
+          btn.onclick = () => c.action();
+          box.appendChild(btn);
+        });
+      }
+      renderStats();
+    }
+
+    function addHistory(msg) { state.history.push(msg); }
+
+    // ---------- 固定剧情 ----------
+    function start() {
+      show('开局', '你重生了。这一世，你决定走上职业电竞之路，成为LPL的一名选手。从出生开始，命运将由你的选择书写……', [
+        { label: '开始人生', action: phaseBirth }
+      ]);
+    }
+
+    function phaseBirth() {
+      show('出生 · 2005年', '你出生在一个普通家庭。父母对你管得不算严，家里有一台电脑。童年时你对游戏格外着迷。', [
+        { label: '继续', action: phaseChildhood }
+      ]);
+    }
+
+    function phaseChildhood() {
+      show('童年', '小学时，同学都在玩《英雄联盟》。你第一次接触后便沉迷其中，成绩时好时坏。', [
+        { label: '偷偷多玩，练操作', action: () => { state.fame += 5; phaseYouth(); } },
+        { label: '先写完作业再玩', action: () => { state.reputation += 5; phaseYouth(); } }
+      ]);
+    }
+
+    function phaseYouth() {
+      show('少年时代', '初中高中你一直在打排位，段位越来越高。有人问你要不要试试打职业。', [
+        { label: '先读完高中再说', action: () => { state.reputation += 10; phaseChoosePosition(); } },
+        { label: '休学去青训', action: () => { state.fame += 5; state.reputation -= 5; phaseChoosePosition(); } }
+      ]);
+    }
+
+    function phaseChoosePosition() {
+      show('确定位置', '你决定专攻一个位置，在青训营里打出名堂。请选择你的主位置：', POSITIONS.map(pos => ({
+        label: pos,
+        action: () => { state.position = pos; phaseTrial(); }
+      })));
+    }
+
+    function phaseTrial() {
+      const t = TEAMS[Math.floor(Math.random() * TEAMS.length)];
+      state.teamName = t;
+      show('青训试训', `你收到了「${t}」的青训邀请。试训当天你发挥稳定，教练对你说：「${state.position}位我们缺人，留下来试试。」`, [
+        { label: '加入 ' + t, action: () => { state.team = t; state.fame += 15; phaseDebut(); } },
+        { label: '再等等其他队伍', action: () => { state.teamName = TEAMS[Math.floor(Math.random() * TEAMS.length)]; state.team = state.teamName; phaseDebut(); } }
+      ]);
+    }
+
+    function phaseDebut() {
+      state.team = state.team || state.teamName;
+      addHistory(`加入${state.team}，担任${state.position}`);
+      show('LPL 出道', `你正式以${state.team}的${state.position}身份登上LPL。首秀日，你紧张却兴奋。第一场比赛，你的表现……`, [
+        { label: 'carry全场，一战成名', action: () => { state.fame += 25; state.money += 10; careerLoop(); } },
+        { label: '中规中矩，稳扎稳打', action: () => { state.fame += 10; state.reputation += 5; careerLoop(); } },
+        { label: '失误不少，被网友喷', action: () => { state.reputation -= 15; state.fame += 5; careerLoop(); } }
+      ]);
+    }
+
+    // ---------- 职业生涯：固定推进 + 随机事件 ----------
+    const RANDOM_EVENTS = [
+      { text: '赛季中你遭遇手腕伤病，队医建议休息。', choices: [
+        { label: '坚持上场', action: (s) => { s.health -= 25; s.fame += 10; } },
+        { label: '休养半个赛季', action: (s) => { s.health += 15; s.fame -= 5; } }
+      ]},
+      { text: '转会期，有豪门战队对你抛出橄榄枝。', choices: [
+        { label: '转会追求更高荣誉', action: (s) => { s.money += 20; s.fame += 15; s.teamName = TEAMS[Math.floor(Math.random() * TEAMS.length)]; } },
+        { label: '留在原队报恩', action: (s) => { s.reputation += 15; } }
+      ]},
+      { text: '你随队打进季后赛决赛，最终夺冠！', choices: [
+        { label: '激动落泪', action: (s) => { s.championships += 1; s.fame += 30; s.money += 25; } }
+      ]},
+      { text: '网上出现你的节奏：有人带节奏说你排位摆烂。', choices: [
+        { label: '发博澄清', action: (s) => { s.reputation += 5; } },
+        { label: '不理会，用比赛说话', action: (s) => { s.reputation -= 10; s.fame += 5; } }
+      ]},
+      { text: '直播时你效果拉满，人气暴涨。', choices: [
+        { label: '多播一点', action: (s) => { s.fame += 15; s.money += 20; } },
+        { label: '还是以训练为主', action: (s) => { s.reputation += 10; } }
+      ]},
+      { text: '新赛季状态下滑，教练考虑轮换。', choices: [
+        { label: '加练找回状态', action: (s) => { s.health -= 10; s.fame += 5; } },
+        { label: '接受轮换，调整心态', action: (s) => { s.reputation += 5; s.fame -= 5; } }
+      ]},
+      { text: '你随队打进世界赛，但止步八强。', choices: [
+        { label: '来年再战', action: (s) => { s.fame += 15; s.money += 10; } }
+      ]},
+      { text: '教练很器重你，让你参与BP讨论。', choices: [
+        { label: '认真学习', action: (s) => { s.reputation += 10; } }
+      ]},
+      { text: '家人希望你早点退役找稳定工作。', choices: [
+        { label: '再打两年', action: (s) => { s.reputation -= 5; } },
+        { label: '尊重家人，考虑转型', action: (s) => { s.reputation += 10; } }
+      ]}
+    ];
+
+    function careerLoop() {
+      state.careerYears += 1;
+      if (state.careerYears >= 5 || state.health <= 30) {
+        return phaseEnding();
+      }
+      const ev = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+      const text = `【第${state.careerYears}年】${ev.text}`;
+      show('职业生涯', text, ev.choices.map(c => ({
+        label: c.label,
+        action: () => {
+          c.action(state);
+          addHistory(text + ' → ' + c.label);
+          if (state.careerYears >= 5 || state.health <= 30) phaseEnding();
+          else careerLoop();
+        }
+      })));
+    }
+
+    function phaseEnding() {
+      const e = computeEnding();
+      state.history.push('结局：' + e.name);
+      showSummary(e);
+    }
+
+    function computeEnding() {
+      const s = state;
+      if (s.championships >= 2 && s.fame >= 80) return { name: '传奇世界冠军', desc: '你手握多个冠军，成为LPL乃至世界赛的传奇选手，载入电竞史册。' };
+      if (s.championships >= 1 && s.fame >= 60) return { name: 'LPL冠军选手', desc: '你曾站上LPL之巅，是无数粉丝心中的明星选手。' };
+      if (s.health <= 30) return { name: '因伤病退役', desc: '多年高强度训练与比赛让身体不堪重负，你不得不提前离开赛场。' };
+      if (s.reputation <= 30) return { name: '争议中离场', desc: '节奏与争议伴随职业生涯，你在质疑声中选择退役。' };
+      if (s.fame >= 70 && s.money >= 70) return { name: '明星主播', desc: '退役后你转型主播，人气与收入都不错，生活美满。' };
+      if (s.fame >= 50) return { name: '平稳退役', desc: '你以一名合格职业选手的身份退役，留下不少高光时刻。' };
+      if (s.reputation >= 70) return { name: '转型教练', desc: '凭借良好风评与理解，你退役后走上教练岗位。' };
+      return { name: '默默退役', desc: '职业生涯平平淡淡，你悄然离开赛场，回归普通生活。' };
+    }
+
+    function showSummary(ending) {
+      document.getElementById('story-box').style.display = 'none';
+      const panel = document.getElementById('summary-panel');
+      panel.style.display = 'block';
+      panel.innerHTML = `
+        <h2>生涯总结</h2>
+        <p class="ending-name">结局：${ending.name}</p>
+        <p>${ending.desc}</p>
+        <p><strong>位置</strong>：${state.position} &nbsp;|&nbsp; <strong>战队</strong>：${state.team}</p>
+        <p><strong>生涯年数</strong>：${state.careerYears} 年</p>
+        <p><strong>冠军数</strong>：${state.championships} &nbsp;|&nbsp; <strong>名气</strong>：${state.fame} &nbsp;|&nbsp; <strong>财富</strong>：${state.money} &nbsp;|&nbsp; <strong>风评</strong>：${state.reputation}</p>
+        <p><strong>经历摘要</strong></p>
+        <ul>${state.history.map(h => '<li>' + h + '</li>').join('')}</ul>
+        <button class="restart" onclick="location.reload()">再来一局</button>
+      `;
+    }
+
+    start();
+  </script>
+</body>
+</html>
